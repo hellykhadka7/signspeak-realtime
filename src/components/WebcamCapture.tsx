@@ -18,37 +18,80 @@ export const WebcamCapture = ({
   const streamRef = useRef<MediaStream | null>(null);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [debugInfo, setDebugInfo] = useState<string | null>(null);
+  const startInFlightRef = useRef(false);
 
-  // Initialize webcam once on mount
+  // Initialize webcam once on mount (handles React StrictMode double-mount in dev)
   useEffect(() => {
     let mounted = true;
 
     const startWebcam = async () => {
+      if (startInFlightRef.current) return;
+      startInFlightRef.current = true;
+
       try {
+        setDebugInfo('Requesting getUserMedia...');
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { 
+          // Some devices/browsers fail with strict constraints; keep them "ideal".
+          video: {
             width: { ideal: 640 },
             height: { ideal: 480 },
-            facingMode: 'user'
-          }
+            facingMode: { ideal: 'user' },
+          },
+          audio: false,
         });
-        
-        if (mounted && videoRef.current) {
-          streamRef.current = stream;
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play();
-          setHasPermission(true);
-          setError(null);
-        } else {
-          // Component unmounted before we could use the stream
-          stream.getTracks().forEach(track => track.stop());
+
+        if (!mounted) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
         }
+
+        streamRef.current = stream;
+        setHasPermission(true);
+        setError(null);
+        setDebugInfo('Stream acquired. Attaching to video...');
+
+        const videoEl = videoRef.current;
+        if (!videoEl) {
+          setDebugInfo('Video element missing (unexpected).');
+          return;
+        }
+
+        videoEl.srcObject = stream;
+
+        // Avoid awaiting play() because it may hang depending on browser autoplay policy.
+        const playPromise = videoEl.play();
+        if (playPromise) {
+          playPromise
+            .then(() => setDebugInfo('Video playing.'))
+            .catch((e) => {
+              console.warn('video.play() blocked:', e);
+              setDebugInfo(`Video attached but play() blocked: ${String(e?.name || e)}`);
+            });
+        }
+
+        // If the browser pauses/ends tracks, show a clear error instead of "Requesting..."
+        stream.getVideoTracks().forEach((track) => {
+          track.onended = () => {
+            if (!mounted) return;
+            setError('Camera stream ended (another app/tab may be using the camera).');
+            setDebugInfo('Track ended.');
+            setHasPermission(false);
+          };
+        });
       } catch (err) {
         console.error('Webcam access error:', err);
         if (mounted) {
           setHasPermission(false);
-          setError('Camera access denied. Please allow camera permissions and refresh.');
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Camera access denied. Please allow camera permissions and refresh.'
+          );
+          setDebugInfo(`getUserMedia failed: ${String((err as any)?.name || err)}`);
         }
+      } finally {
+        startInFlightRef.current = false;
       }
     };
 
@@ -57,11 +100,11 @@ export const WebcamCapture = ({
     return () => {
       mounted = false;
       if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
       }
     };
-  }, []); // Empty deps - only run once on mount
+  }, []);
 
   const captureFrame = useCallback(() => {
     if (!videoRef.current || !canvasRef.current) return;
@@ -121,6 +164,7 @@ export const WebcamCapture = ({
           <Camera className="w-16 h-16 text-primary" />
         </motion.div>
         <p className="text-muted-foreground mt-4">Requesting camera access...</p>
+        {debugInfo && <p className="text-xs text-muted-foreground mt-2">{debugInfo}</p>}
       </motion.div>
     );
   }
