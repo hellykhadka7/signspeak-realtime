@@ -1,6 +1,6 @@
 import { useRef, useEffect, useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Camera, CameraOff, AlertCircle } from 'lucide-react';
+import { Camera, CameraOff } from 'lucide-react';
 
 interface WebcamCaptureProps {
   onCapture: (imageData: string) => void;
@@ -15,33 +15,56 @@ export const WebcamCapture = ({
 }: WebcamCaptureProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const startWebcam = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { 
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-          facingMode: 'user'
+  // Initialize webcam once on mount
+  useEffect(() => {
+    let mounted = true;
+
+    const startWebcam = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { 
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            facingMode: 'user'
+          }
+        });
+        
+        if (mounted && videoRef.current) {
+          streamRef.current = stream;
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play();
+          setHasPermission(true);
+          setError(null);
+        } else {
+          // Component unmounted before we could use the stream
+          stream.getTracks().forEach(track => track.stop());
         }
-      });
-      
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        setHasPermission(true);
-        setError(null);
+      } catch (err) {
+        console.error('Webcam access error:', err);
+        if (mounted) {
+          setHasPermission(false);
+          setError('Camera access denied. Please allow camera permissions and refresh.');
+        }
       }
-    } catch (err) {
-      console.error('Webcam access error:', err);
-      setHasPermission(false);
-      setError('Camera access denied. Please allow camera permissions.');
-    }
-  }, []);
+    };
+
+    startWebcam();
+
+    return () => {
+      mounted = false;
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
+    };
+  }, []); // Empty deps - only run once on mount
 
   const captureFrame = useCallback(() => {
-    if (!videoRef.current || !canvasRef.current || !isCapturing) return;
+    if (!videoRef.current || !canvasRef.current) return;
     
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -61,19 +84,9 @@ export const WebcamCapture = ({
     const imageData = canvas.toDataURL('image/jpeg', 0.8);
     const base64Data = imageData.split(',')[1];
     onCapture(base64Data);
-  }, [isCapturing, onCapture]);
+  }, [onCapture]);
 
-  useEffect(() => {
-    startWebcam();
-    
-    return () => {
-      if (videoRef.current?.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-      }
-    };
-  }, [startWebcam]);
-
+  // Capture interval effect
   useEffect(() => {
     if (!isCapturing || !hasPermission) return;
     
