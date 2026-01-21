@@ -1,6 +1,8 @@
-import { useRef, useEffect, useCallback, useState } from 'react';
+import { useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Camera, CameraOff } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useWebcamStream } from '@/hooks/useWebcamStream';
 
 interface WebcamCaptureProps {
   onCapture: (imageData: string) => void;
@@ -13,98 +15,10 @@ export const WebcamCapture = ({
   isCapturing, 
   captureInterval = 500 
 }: WebcamCaptureProps) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [debugInfo, setDebugInfo] = useState<string | null>(null);
-  const startInFlightRef = useRef(false);
-
-  // Initialize webcam once on mount (handles React StrictMode double-mount in dev)
-  useEffect(() => {
-    let mounted = true;
-
-    const startWebcam = async () => {
-      if (startInFlightRef.current) return;
-      startInFlightRef.current = true;
-
-      try {
-        setDebugInfo('Requesting getUserMedia...');
-        const stream = await navigator.mediaDevices.getUserMedia({
-          // Some devices/browsers fail with strict constraints; keep them "ideal".
-          video: {
-            width: { ideal: 640 },
-            height: { ideal: 480 },
-            facingMode: { ideal: 'user' },
-          },
-          audio: false,
-        });
-
-        if (!mounted) {
-          stream.getTracks().forEach((t) => t.stop());
-          return;
-        }
-
-        streamRef.current = stream;
-        setHasPermission(true);
-        setError(null);
-        setDebugInfo('Stream acquired. Attaching to video...');
-
-        const videoEl = videoRef.current;
-        if (!videoEl) {
-          setDebugInfo('Video element missing (unexpected).');
-          return;
-        }
-
-        videoEl.srcObject = stream;
-
-        // Avoid awaiting play() because it may hang depending on browser autoplay policy.
-        const playPromise = videoEl.play();
-        if (playPromise) {
-          playPromise
-            .then(() => setDebugInfo('Video playing.'))
-            .catch((e) => {
-              console.warn('video.play() blocked:', e);
-              setDebugInfo(`Video attached but play() blocked: ${String(e?.name || e)}`);
-            });
-        }
-
-        // If the browser pauses/ends tracks, show a clear error instead of "Requesting..."
-        stream.getVideoTracks().forEach((track) => {
-          track.onended = () => {
-            if (!mounted) return;
-            setError('Camera stream ended (another app/tab may be using the camera).');
-            setDebugInfo('Track ended.');
-            setHasPermission(false);
-          };
-        });
-      } catch (err) {
-        console.error('Webcam access error:', err);
-        if (mounted) {
-          setHasPermission(false);
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Camera access denied. Please allow camera permissions and refresh.'
-          );
-          setDebugInfo(`getUserMedia failed: ${String((err as any)?.name || err)}`);
-        }
-      } finally {
-        startInFlightRef.current = false;
-      }
-    };
-
-    startWebcam();
-
-    return () => {
-      mounted = false;
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-      }
-    };
-  }, []);
+  const { videoRef, hasPermission, error, debugInfo, needsUserGesture, start } = useWebcamStream({
+    autoStart: true,
+  });
 
   const captureFrame = useCallback(() => {
     if (!videoRef.current || !canvasRef.current) return;
@@ -146,6 +60,7 @@ export const WebcamCapture = ({
       >
         <CameraOff className="w-16 h-16 text-muted-foreground mb-4" />
         <p className="text-muted-foreground text-center">{error}</p>
+        {debugInfo && <p className="text-xs text-muted-foreground mt-2">{debugInfo}</p>}
       </motion.div>
     );
   }
@@ -186,6 +101,21 @@ export const WebcamCapture = ({
           style={{ transform: 'scaleX(-1)' }}
         />
         <canvas ref={canvasRef} className="hidden" />
+
+        {/* If play() is blocked, allow explicit user gesture */}
+        {needsUserGesture && (
+          <div className="absolute inset-0 flex items-center justify-center bg-card/70 backdrop-blur-sm">
+            <div className="flex flex-col items-center gap-3 p-6 text-center">
+              <p className="text-sm text-muted-foreground">
+                Click to start the camera preview.
+              </p>
+              <Button onClick={start}>
+                Start Camera
+              </Button>
+              {debugInfo && <p className="text-xs text-muted-foreground">{debugInfo}</p>}
+            </div>
+          </div>
+        )}
         
         {/* Recording indicator */}
         {isCapturing && (
@@ -201,6 +131,13 @@ export const WebcamCapture = ({
             />
             <span className="text-sm font-medium">Live</span>
           </motion.div>
+        )}
+
+        {/* Debug (always visible; helps diagnose blank preview) */}
+        {debugInfo && !needsUserGesture && (
+          <div className="absolute bottom-3 left-3 rounded-md bg-card/80 backdrop-blur-sm px-3 py-1.5">
+            <p className="text-xs text-muted-foreground">{debugInfo}</p>
+          </div>
         )}
       </motion.div>
     </div>
