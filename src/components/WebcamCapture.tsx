@@ -1,13 +1,54 @@
 import { useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Camera, CameraOff } from 'lucide-react';
+import { Camera, CameraOff, RefreshCw, ShieldAlert, MonitorX, Webcam } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useWebcamStream } from '@/hooks/useWebcamStream';
+import { useWebcamStream, WebcamErrorType } from '@/hooks/useWebcamStream';
 
 interface WebcamCaptureProps {
   onCapture: (imageData: string) => void;
   isCapturing: boolean;
   captureInterval?: number;
+}
+
+// Error icon and message based on error type
+function getErrorDisplay(errorType: WebcamErrorType | null, errorMessage: string | null) {
+  switch (errorType) {
+    case "permission_denied":
+      return {
+        icon: <ShieldAlert className="w-16 h-16 text-destructive mb-4" />,
+        title: "Camera Access Denied",
+        message: errorMessage || "Please allow camera permissions in your browser settings.",
+        hint: "Click the camera icon in your browser's address bar to change permissions.",
+      };
+    case "device_not_found":
+      return {
+        icon: <Webcam className="w-16 h-16 text-muted-foreground mb-4" />,
+        title: "No Camera Found",
+        message: errorMessage || "No camera device was detected.",
+        hint: "Please connect a webcam and try again.",
+      };
+    case "element_not_mounted":
+      return {
+        icon: <MonitorX className="w-16 h-16 text-muted-foreground mb-4" />,
+        title: "Display Error",
+        message: "The video display failed to initialize.",
+        hint: "Click 'Retry' or refresh the page.",
+      };
+    case "stream_ended":
+      return {
+        icon: <CameraOff className="w-16 h-16 text-muted-foreground mb-4" />,
+        title: "Camera Disconnected",
+        message: errorMessage || "The camera stream was interrupted.",
+        hint: "Another application may be using the camera. Close it and retry.",
+      };
+    default:
+      return {
+        icon: <CameraOff className="w-16 h-16 text-muted-foreground mb-4" />,
+        title: "Camera Error",
+        message: errorMessage || "An error occurred while accessing the camera.",
+        hint: "Please try again or refresh the page.",
+      };
+  }
 }
 
 export const WebcamCapture = ({ 
@@ -16,18 +57,38 @@ export const WebcamCapture = ({
   captureInterval = 500 
 }: WebcamCaptureProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { videoRef, hasPermission, error, debugInfo, needsUserGesture, start } = useWebcamStream({
+  const videoElementRef = useRef<HTMLVideoElement | null>(null);
+  
+  const { 
+    videoCallbackRef, 
+    hasPermission, 
+    error, 
+    errorType,
+    debugInfo, 
+    needsUserGesture, 
+    isRetrying,
+    start, 
+    retry 
+  } = useWebcamStream({
     autoStart: true,
   });
 
+  // Combined callback ref that stores the element and passes to hook
+  const combinedVideoRef = useCallback((node: HTMLVideoElement | null) => {
+    videoElementRef.current = node;
+    videoCallbackRef(node);
+  }, [videoCallbackRef]);
+
   const captureFrame = useCallback(() => {
-    if (!videoRef.current || !canvasRef.current) return;
-    
-    const video = videoRef.current;
+    const video = videoElementRef.current;
     const canvas = canvasRef.current;
+    
+    if (!video || !canvas) return;
+    
     const ctx = canvas.getContext('2d');
     
-    if (!ctx || video.readyState !== 4) return;
+    // Check video is ready (HAVE_ENOUGH_DATA = 4)
+    if (!ctx || video.readyState < 4) return;
     
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -51,20 +112,41 @@ export const WebcamCapture = ({
     return () => clearInterval(intervalId);
   }, [isCapturing, hasPermission, captureFrame, captureInterval]);
 
+  // Error state with detailed error UI
   if (hasPermission === false) {
+    const errorDisplay = getErrorDisplay(errorType, error);
+    
     return (
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="webcam-container aspect-video flex flex-col items-center justify-center bg-card p-8"
       >
-        <CameraOff className="w-16 h-16 text-muted-foreground mb-4" />
-        <p className="text-muted-foreground text-center">{error}</p>
-        {debugInfo && <p className="text-xs text-muted-foreground mt-2">{debugInfo}</p>}
+        {errorDisplay.icon}
+        <h3 className="text-lg font-semibold text-foreground mb-2">{errorDisplay.title}</h3>
+        <p className="text-muted-foreground text-center mb-2">{errorDisplay.message}</p>
+        <p className="text-xs text-muted-foreground text-center mb-4">{errorDisplay.hint}</p>
+        
+        <Button 
+          onClick={retry} 
+          disabled={isRetrying}
+          variant="outline"
+          className="gap-2"
+        >
+          <RefreshCw className={`w-4 h-4 ${isRetrying ? 'animate-spin' : ''}`} />
+          {isRetrying ? 'Retrying...' : 'Retry'}
+        </Button>
+        
+        {debugInfo && (
+          <p className="text-xs text-muted-foreground mt-4 font-mono bg-muted px-2 py-1 rounded">
+            {debugInfo}
+          </p>
+        )}
       </motion.div>
     );
   }
 
+  // Loading state
   if (hasPermission === null) {
     return (
       <motion.div 
@@ -79,11 +161,14 @@ export const WebcamCapture = ({
           <Camera className="w-16 h-16 text-primary" />
         </motion.div>
         <p className="text-muted-foreground mt-4">Requesting camera access...</p>
-        {debugInfo && <p className="text-xs text-muted-foreground mt-2">{debugInfo}</p>}
+        {debugInfo && (
+          <p className="text-xs text-muted-foreground mt-2 font-mono">{debugInfo}</p>
+        )}
       </motion.div>
     );
   }
 
+  // Success state with video
   return (
     <div className="relative">
       <motion.div 
@@ -93,7 +178,7 @@ export const WebcamCapture = ({
         className="webcam-container aspect-video"
       >
         <video
-          ref={videoRef}
+          ref={combinedVideoRef}
           autoPlay
           playsInline
           muted
@@ -102,23 +187,27 @@ export const WebcamCapture = ({
         />
         <canvas ref={canvasRef} className="hidden" />
 
-        {/* If play() is blocked, allow explicit user gesture */}
+        {/* User gesture required overlay */}
         {needsUserGesture && (
           <div className="absolute inset-0 flex items-center justify-center bg-card/70 backdrop-blur-sm">
             <div className="flex flex-col items-center gap-3 p-6 text-center">
+              <Camera className="w-12 h-12 text-primary" />
               <p className="text-sm text-muted-foreground">
                 Click to start the camera preview.
               </p>
-              <Button onClick={start}>
+              <Button onClick={start} className="gap-2">
+                <Camera className="w-4 h-4" />
                 Start Camera
               </Button>
-              {debugInfo && <p className="text-xs text-muted-foreground">{debugInfo}</p>}
+              {debugInfo && (
+                <p className="text-xs text-muted-foreground font-mono">{debugInfo}</p>
+              )}
             </div>
           </div>
         )}
         
         {/* Recording indicator */}
-        {isCapturing && (
+        {isCapturing && !needsUserGesture && (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -133,10 +222,10 @@ export const WebcamCapture = ({
           </motion.div>
         )}
 
-        {/* Debug (always visible; helps diagnose blank preview) */}
+        {/* Debug info overlay */}
         {debugInfo && !needsUserGesture && (
           <div className="absolute bottom-3 left-3 rounded-md bg-card/80 backdrop-blur-sm px-3 py-1.5">
-            <p className="text-xs text-muted-foreground">{debugInfo}</p>
+            <p className="text-xs text-muted-foreground font-mono">{debugInfo}</p>
           </div>
         )}
       </motion.div>
