@@ -77,8 +77,6 @@ export function useWebcamStream(options: UseWebcamStreamOptions = {}): UseWebcam
   const [debugInfo, setDebugInfo] = useState<string | null>(null);
   const [needsUserGesture, setNeedsUserGesture] = useState(false);
   const [isRetrying, setIsRetrying] = useState(false);
-  const [videoMounted, setVideoMounted] = useState(false);
-
   const startInFlightRef = useRef(false);
   const mountedRef = useRef(true);
   const autoStartAttemptedRef = useRef(false);
@@ -297,34 +295,28 @@ export function useWebcamStream(options: UseWebcamStreamOptions = {}): UseWebcam
     setIsRetrying(false);
   }, [start, stop]);
 
-  // Callback ref for video element - this ensures we know exactly when the element mounts
+  // Callback ref for video element - triggers start immediately when element mounts
   const videoCallbackRef = useCallback((node: HTMLVideoElement | null) => {
+    const previousNode = videoElementRef.current;
     videoElementRef.current = node;
     
-    if (node) {
-      setVideoMounted(true);
+    if (node && !previousNode) {
+      // Video element just mounted - start immediately if autoStart is enabled
       setDebugInfo("Video element mounted.");
-    } else {
-      setVideoMounted(false);
+      
+      if (autoStart && !autoStartAttemptedRef.current && !startInFlightRef.current) {
+        autoStartAttemptedRef.current = true;
+        // Use requestAnimationFrame to ensure DOM is painted
+        requestAnimationFrame(() => {
+          if (mountedRef.current && videoElementRef.current) {
+            start();
+          }
+        });
+      }
+    } else if (!node && previousNode) {
       setDebugInfo("Video element unmounted.");
     }
-  }, []);
-
-  // Auto-start when video element is mounted (only once)
-  useEffect(() => {
-    if (autoStart && videoMounted && !autoStartAttemptedRef.current && !startInFlightRef.current) {
-      autoStartAttemptedRef.current = true;
-      
-      // Small delay to ensure DOM is stable
-      const timer = setTimeout(() => {
-        if (mountedRef.current && videoElementRef.current) {
-          start();
-        }
-      }, 50);
-      
-      return () => clearTimeout(timer);
-    }
-  }, [autoStart, videoMounted, start]);
+  }, [autoStart, start]);
 
   // Cleanup on unmount
   useEffect(() => {

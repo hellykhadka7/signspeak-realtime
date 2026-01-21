@@ -112,83 +112,74 @@ export const WebcamCapture = ({
     return () => clearInterval(intervalId);
   }, [isCapturing, hasPermission, captureFrame, captureInterval]);
 
-  // Error state with detailed error UI
-  if (hasPermission === false) {
-    const errorDisplay = getErrorDisplay(errorType, error);
-    
-    return (
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="webcam-container aspect-video flex flex-col items-center justify-center bg-card p-8"
-      >
-        {errorDisplay.icon}
-        <h3 className="text-lg font-semibold text-foreground mb-2">{errorDisplay.title}</h3>
-        <p className="text-muted-foreground text-center mb-2">{errorDisplay.message}</p>
-        <p className="text-xs text-muted-foreground text-center mb-4">{errorDisplay.hint}</p>
-        
-        <Button 
-          onClick={retry} 
-          disabled={isRetrying}
-          variant="outline"
-          className="gap-2"
-        >
-          <RefreshCw className={`w-4 h-4 ${isRetrying ? 'animate-spin' : ''}`} />
-          {isRetrying ? 'Retrying...' : 'Retry'}
-        </Button>
-        
-        {debugInfo && (
-          <p className="text-xs text-muted-foreground mt-4 font-mono bg-muted px-2 py-1 rounded">
-            {debugInfo}
-          </p>
-        )}
-      </motion.div>
-    );
-  }
+  const errorDisplay = getErrorDisplay(errorType, error);
+  const showVideo = hasPermission === true;
+  const showLoading = hasPermission === null;
+  const showError = hasPermission === false;
 
-  // Loading state
-  if (hasPermission === null) {
-    return (
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="webcam-container aspect-video flex flex-col items-center justify-center bg-card"
-      >
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-        >
-          <Camera className="w-16 h-16 text-primary" />
-        </motion.div>
-        <p className="text-muted-foreground mt-4">Requesting camera access...</p>
-        {debugInfo && (
-          <p className="text-xs text-muted-foreground mt-2 font-mono">{debugInfo}</p>
-        )}
-      </motion.div>
-    );
-  }
-
-  // Success state with video
   return (
     <div className="relative">
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="webcam-container aspect-video"
+        className="webcam-container aspect-video overflow-hidden"
       >
+        {/* Video element is ALWAYS in the DOM so callback ref fires immediately */}
         <video
           ref={combinedVideoRef}
           autoPlay
           playsInline
           muted
-          className="w-full h-full object-cover"
+          className={`w-full h-full object-cover ${showVideo ? 'block' : 'hidden'}`}
           style={{ transform: 'scaleX(-1)' }}
         />
         <canvas ref={canvasRef} className="hidden" />
 
+        {/* Loading state overlay */}
+        {showLoading && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-card">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+            >
+              <Camera className="w-16 h-16 text-primary" />
+            </motion.div>
+            <p className="text-muted-foreground mt-4">Requesting camera access...</p>
+            {debugInfo && (
+              <p className="text-xs text-muted-foreground mt-2 font-mono">{debugInfo}</p>
+            )}
+          </div>
+        )}
+
+        {/* Error state overlay */}
+        {showError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-card p-8">
+            {errorDisplay.icon}
+            <h3 className="text-lg font-semibold text-foreground mb-2">{errorDisplay.title}</h3>
+            <p className="text-muted-foreground text-center mb-2">{errorDisplay.message}</p>
+            <p className="text-xs text-muted-foreground text-center mb-4">{errorDisplay.hint}</p>
+            
+            <Button 
+              onClick={retry} 
+              disabled={isRetrying}
+              variant="outline"
+              className="gap-2"
+            >
+              <RefreshCw className={`w-4 h-4 ${isRetrying ? 'animate-spin' : ''}`} />
+              {isRetrying ? 'Retrying...' : 'Retry'}
+            </Button>
+            
+            {debugInfo && (
+              <p className="text-xs text-muted-foreground mt-4 font-mono bg-muted px-2 py-1 rounded">
+                {debugInfo}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* User gesture required overlay */}
-        {needsUserGesture && (
+        {showVideo && needsUserGesture && (
           <div className="absolute inset-0 flex items-center justify-center bg-card/70 backdrop-blur-sm">
             <div className="flex flex-col items-center gap-3 p-6 text-center">
               <Camera className="w-12 h-12 text-primary" />
@@ -207,7 +198,7 @@ export const WebcamCapture = ({
         )}
         
         {/* Recording indicator */}
-        {isCapturing && !needsUserGesture && (
+        {showVideo && isCapturing && !needsUserGesture && (
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -223,7 +214,7 @@ export const WebcamCapture = ({
         )}
 
         {/* Debug info overlay */}
-        {debugInfo && !needsUserGesture && (
+        {showVideo && debugInfo && !needsUserGesture && (
           <div className="absolute bottom-3 left-3 rounded-md bg-card/80 backdrop-blur-sm px-3 py-1.5">
             <p className="text-xs text-muted-foreground font-mono">{debugInfo}</p>
           </div>
