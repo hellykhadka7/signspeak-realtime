@@ -5,15 +5,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-[background-color,border-color,color,box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.99] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        default:
+          "bg-background/20 text-foreground border border-primary/25 backdrop-blur-md shadow-[var(--shadow-neon)] hover:bg-background/30 hover:border-primary/35",
+        destructive:
+          "bg-background/20 text-foreground border border-destructive/35 backdrop-blur-md shadow-[var(--shadow-card)] hover:bg-background/30",
+        outline:
+          "border border-border/70 bg-background/15 text-foreground backdrop-blur-md hover:bg-background/25 hover:border-primary/25",
+        secondary: "bg-secondary/50 text-secondary-foreground border border-border/60 backdrop-blur-md hover:bg-secondary/60",
+        ghost: "text-foreground hover:bg-secondary/50",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

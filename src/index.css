@@ -2,102 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 220 25% 10%;
+    /* Futuristic dark SaaS palette (default to dark) */
+    --background: 232 45% 6%;
+    --foreground: 220 18% 96%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 220 25% 10%;
+    --card: 232 35% 10%;
+    --card-foreground: 220 18% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 10%;
+    --popover: 232 35% 10%;
+    --popover-foreground: 220 18% 96%;
 
-    --primary: 160 84% 39%;
-    --primary-foreground: 0 0% 100%;
+    /* Neon cyan */
+    --primary: 190 95% 60%;
+    --primary-foreground: 232 45% 6%;
 
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 220 25% 10%;
+    --secondary: 232 28% 14%;
+    --secondary-foreground: 220 18% 96%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 232 26% 16%;
+    --muted-foreground: 220 10% 70%;
 
-    --accent: 270 60% 55%;
-    --accent-foreground: 0 0% 100%;
+    /* Electric purple */
+    --accent: 268 85% 70%;
+    --accent-foreground: 232 45% 6%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 78% 60%;
+    --destructive-foreground: 232 45% 6%;
 
-    --success: 160 84% 39%;
-    --success-foreground: 0 0% 100%;
+    /* Used for “connected” indicator – keep consistent with neon cyan */
+    --success: 190 95% 60%;
+    --success-foreground: 232 45% 6%;
 
     --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --warning-foreground: 232 45% 6%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 160 84% 39%;
+    --border: 232 26% 22%;
+    --input: 232 26% 22%;
+    --ring: 190 95% 60%;
 
     --radius: 0.75rem;
 
-    --webcam-border: 160 84% 39%;
-    --prediction-bg: 160 84% 39%;
-    --confidence-bar: 160 84% 39%;
-    --no-hand: 220 10% 46%;
+    --webcam-border: 190 95% 60%;
+    --prediction-bg: 190 95% 60%;
+    --confidence-bar: 190 95% 60%;
+    --no-hand: 220 10% 70%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(160 84% 39%), hsl(180 70% 45%));
-    --gradient-accent: linear-gradient(135deg, hsl(270 60% 55%), hsl(290 70% 60%));
-    --gradient-dark: linear-gradient(180deg, hsl(220 25% 10%), hsl(220 30% 6%));
+    --gradient-primary: linear-gradient(135deg, hsl(190 95% 60% / 0.95), hsl(268 85% 70% / 0.95));
+    --gradient-accent: linear-gradient(135deg, hsl(232 45% 8% / 0.85), hsl(268 85% 70% / 0.25));
+    --gradient-dark: linear-gradient(180deg, hsl(232 45% 6%), hsl(240 48% 4%));
 
-    --shadow-glow: 0 0 40px hsl(160 84% 39% / 0.3);
-    --shadow-card: 0 4px 24px hsl(220 25% 10% / 0.08);
+    --gradient-page: radial-gradient(1200px 800px at 25% 30%, hsl(234 70% 35% / 0.35), transparent 60%),
+      radial-gradient(900px 700px at 78% 35%, hsl(268 85% 70% / 0.22), transparent 55%),
+      radial-gradient(900px 700px at 55% 85%, hsl(190 95% 60% / 0.18), transparent 55%),
+      linear-gradient(120deg, hsl(232 45% 6%), hsl(240 46% 7%), hsl(255 45% 8%));
+
+    --shadow-glow: 0 0 48px hsl(var(--primary) / 0.22);
+    --shadow-card: 0 14px 42px hsl(0 0% 0% / 0.45);
+    --shadow-neon: 0 0 28px hsl(var(--primary) / 0.25);
   }
 
-  .dark {
-    --background: 220 25% 6%;
-    --foreground: 220 10% 98%;
-
-    --card: 220 25% 10%;
-    --card-foreground: 220 10% 98%;
-
-    --popover: 220 25% 10%;
-    --popover-foreground: 220 10% 98%;
-
-    --primary: 160 84% 45%;
-    --primary-foreground: 220 25% 6%;
-
-    --secondary: 220 20% 15%;
-    --secondary-foreground: 220 10% 98%;
-
-    --muted: 220 20% 15%;
-    --muted-foreground: 220 10% 65%;
-
-    --accent: 270 60% 60%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 72% 50%;
-    --destructive-foreground: 0 0% 100%;
-
-    --success: 160 84% 45%;
-    --success-foreground: 220 25% 6%;
-
-    --warning: 38 92% 50%;
-    --warning-foreground: 220 25% 6%;
-
-    --border: 220 20% 18%;
-    --input: 220 20% 18%;
-    --ring: 160 84% 45%;
-
-    --webcam-border: 160 84% 45%;
-    --prediction-bg: 160 84% 45%;
-    --confidence-bar: 160 84% 45%;
-    --no-hand: 220 10% 50%;
-
-    --shadow-glow: 0 0 60px hsl(160 84% 45% / 0.25);
-    --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.4);
-  }
+  /* Keep .dark for compatibility; same palette */
+  .dark { }
 }
 
 @layer base {
@@ -106,8 +75,10 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Space Grotesk', sans-serif;
+    @apply text-foreground font-sans antialiased;
+    font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--gradient-page);
+    background-attachment: fixed;
   }
 
   .font-mono {
@@ -115,27 +86,74 @@
   }
 }
 
+@layer base {
+  @keyframes gradient-shift {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  /* Subtle animated gradient movement + grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: var(--gradient-page);
+    background-size: 200% 200%;
+    animation: gradient-shift 14s ease-in-out infinite;
+    opacity: 0.9;
+    z-index: -2;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 20% 10%, hsl(var(--foreground) / 0.05) 0 1px, transparent 1px),
+      radial-gradient(circle at 80% 60%, hsl(var(--foreground) / 0.035) 0 1px, transparent 1px);
+    background-size: 6px 6px;
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+    z-index: -1;
+  }
+}
+
 @layer components {
   .webcam-container {
     @apply relative rounded-2xl overflow-hidden;
-    box-shadow: var(--shadow-glow);
-    border: 3px solid hsl(var(--webcam-border));
+    border: 1px solid hsl(var(--webcam-border) / 0.45);
+    box-shadow:
+      0 0 0 1px hsl(var(--webcam-border) / 0.25),
+      0 0 56px hsl(var(--webcam-border) / 0.22),
+      inset 0 0 24px hsl(0 0% 0% / 0.55);
   }
 
   .prediction-display {
     background: var(--gradient-primary);
     @apply text-primary-foreground rounded-xl p-6 text-center;
-    box-shadow: var(--shadow-glow);
+    box-shadow: var(--shadow-neon);
+    border: 1px solid hsl(var(--primary) / 0.28);
   }
 
   .confidence-bar {
     @apply h-3 rounded-full overflow-hidden;
-    background: hsl(var(--muted));
+    background: hsl(var(--muted) / 0.65);
+    border: 1px solid hsl(var(--border) / 0.65);
   }
 
   .confidence-fill {
     @apply h-full rounded-full transition-all duration-300;
     background: var(--gradient-primary);
+    box-shadow: 0 0 18px hsl(var(--primary) / 0.25);
   }
 
   .status-indicator {
@@ -144,7 +162,7 @@
 
   .status-indicator.connected {
     @apply bg-success;
-    box-shadow: 0 0 12px hsl(var(--success) / 0.6);
+    box-shadow: 0 0 16px hsl(var(--success) / 0.55);
   }
 
   .status-indicator.disconnected {
@@ -159,9 +177,13 @@
 
   .glass-card {
     @apply rounded-2xl p-6;
-    background: hsl(var(--card) / 0.8);
-    backdrop-filter: blur(12px);
+    background: linear-gradient(
+      180deg,
+      hsl(var(--card) / 0.55),
+      hsl(var(--card) / 0.35)
+    );
+    backdrop-filter: blur(16px);
     box-shadow: var(--shadow-card);
-    border: 1px solid hsl(var(--border) / 0.5);
+    border: 1px solid hsl(var(--primary) / 0.18);
   }
 }

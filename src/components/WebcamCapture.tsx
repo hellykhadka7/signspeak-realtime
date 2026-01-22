@@ -138,7 +138,7 @@ export const WebcamCapture = ({
 
         {/* Loading state overlay */}
         {showLoading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-card">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-card/40 backdrop-blur-md border border-border/50">
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
@@ -154,7 +154,7 @@ export const WebcamCapture = ({
 
         {/* Error state overlay */}
         {showError && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-card p-8">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-card/40 backdrop-blur-md border border-border/50 p-8">
             {errorDisplay.icon}
             <h3 className="text-lg font-semibold text-foreground mb-2">{errorDisplay.title}</h3>
             <p className="text-muted-foreground text-center mb-2">{errorDisplay.message}</p>
