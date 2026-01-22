@@ -6,6 +6,7 @@ import { PredictionDisplay } from '@/components/PredictionDisplay';
 import { GestureHistory } from '@/components/GestureHistory';
 import { ControlPanel } from '@/components/ControlPanel';
 import { SetupInstructions } from '@/components/SetupInstructions';
+import { GestureTextField } from '@/components/GestureTextField';
 import { usePrediction } from '@/hooks/usePrediction';
 
 const Index = () => {
@@ -86,6 +87,18 @@ const Index = () => {
                 onCapture={handleCapture}
                 isCapturing={isCapturing}
                 captureInterval={captureInterval}
+              />
+            </motion.div>
+
+            {/* Detected Text Field */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+            >
+              <GestureTextField
+                currentGesture={currentPrediction?.gesture || null}
+                isCapturing={isCapturing}
               />
             </motion.div>
 
