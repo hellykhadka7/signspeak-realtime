@@ -63,6 +63,11 @@
     --shadow-glow: 0 0 48px hsl(var(--primary) / 0.22);
     --shadow-card: 0 14px 42px hsl(0 0% 0% / 0.45);
     --shadow-neon: 0 0 28px hsl(var(--primary) / 0.25);
+
+    /* Cursor glow variables (set by CursorGlow component) */
+    --cursor-x: 50vw;
+    --cursor-y: 50vh;
+    --cursor-active: 0;
   }
 
   /* Keep .dark for compatibility; same palette */
@@ -125,6 +130,36 @@
     mix-blend-mode: overlay;
     z-index: -1;
   }
+
+  /* Interactive holographic cursor lighting overlay */
+  .cursor-glow {
+    opacity: calc(0.85 * var(--cursor-active));
+    transition: opacity 300ms ease;
+    will-change: background;
+    background:
+      radial-gradient(
+        520px circle at var(--cursor-x) var(--cursor-y),
+        hsl(var(--primary) / 0.12),
+        transparent 60%
+      ),
+      radial-gradient(
+        760px circle at var(--cursor-x) var(--cursor-y),
+        hsl(var(--accent) / 0.08),
+        transparent 70%
+      ),
+      radial-gradient(
+        1100px circle at var(--cursor-x) var(--cursor-y),
+        hsl(234 70% 55% / 0.06),
+        transparent 72%
+      );
+    mix-blend-mode: screen;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-glow {
+      display: none;
+    }
+  }
 }
 
 @layer components {
@@ -185,5 +220,15 @@
     backdrop-filter: blur(16px);
     box-shadow: var(--shadow-card);
     border: 1px solid hsl(var(--primary) / 0.18);
+    transition: border-color 250ms ease, box-shadow 250ms ease, background-color 250ms ease, transform 250ms ease;
+  }
+
+  .glass-card:hover {
+    border-color: hsl(var(--primary) / 0.30);
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 1px hsl(var(--primary) / 0.18),
+      0 0 28px hsl(var(--primary) / 0.12);
+    backdrop-filter: blur(18px) saturate(1.08);
   }
 }
