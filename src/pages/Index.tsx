@@ -40,9 +40,9 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-transparent">
       {/* Header */}
-      <header className="border-b border-border">
+      <header className="border-b border-border/50 bg-background/25 backdrop-blur-xl">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <motion.div 
@@ -50,8 +50,8 @@ const Index = () => {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-center gap-3"
             >
-              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-                <Hand className="w-6 h-6 text-primary-foreground" />
+              <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 backdrop-blur flex items-center justify-center shadow-[var(--shadow-neon)]">
+                <Hand className="w-6 h-6 text-primary" />
               </div>
               <div>
                 <h1 className="text-xl font-bold">SignLang AI</h1>
@@ -64,7 +64,7 @@ const Index = () => {
                 href="https://github.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-lg hover:bg-secondary transition-colors"
+                className="p-2 rounded-lg hover:bg-secondary/60 transition-colors"
               >
                 <Github className="w-5 h-5" />
               </a>
@@ -181,7 +181,7 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border mt-12">
+      <footer className="border-t border-border/50 bg-background/15 backdrop-blur-xl mt-12">
         <div className="container mx-auto px-4 py-6">
           <p className="text-center text-sm text-muted-foreground">
             Built with MediaPipe + RandomForest • 5 Classes (A-E) • 35 Features
