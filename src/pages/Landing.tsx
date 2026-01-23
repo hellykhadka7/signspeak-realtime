@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Hand, Zap, Target, Monitor, Heart, Camera, Type, ArrowRight, Github } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
+import heroGirlSigning from '@/assets/hero-girl-signing.jpg';
 const Landing = () => {
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -185,8 +185,12 @@ const Landing = () => {
                     <div className="w-3 h-3 rounded-full bg-success" />
                   </div>
                   
-                  <div className="aspect-video bg-secondary/50 rounded-xl border border-primary/20 flex items-center justify-center">
-                    <Camera className="w-16 h-16 text-primary/40" />
+                  <div className="aspect-video bg-secondary/50 rounded-xl border border-primary/20 overflow-hidden">
+                    <img 
+                      src={heroGirlSigning} 
+                      alt="Girl using sign language with AI recognition" 
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                   
                   <div className="grid grid-cols-2 gap-3">
