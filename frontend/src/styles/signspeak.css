@@ -1,0 +1,50 @@
+.ss-font-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.ss-font-sans {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+.ss-font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.ss-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subdued architectural grid — subtle background structure without visual noise */
+.ss-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(42, 47, 54, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 47, 54, 0.28) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.ss-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(209, 213, 219, 0.38) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(209, 213, 219, 0.38) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Fluid hero headline: 36px @ 320px up to 64px @ 1440px+ */
+.ss-hero-title {
+  font-size: clamp(2.25rem, 1.5rem + 2.65vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-root,
+  .ss-root *,
+  .ss-root *::before,
+  .ss-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,5 +1,23 @@
-# Logs
-logs
+# Python virtual environments & caches
+venv/
+.venv/
+env/
+backend/venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node modules & Vite build outputs
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Logs & temporary run outputs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,16 +25,28 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Secrets & local environment files (preserve .env.example)
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.*.example
 *.local
 
-# Editor directories and files
+# Local backups, review screenshot archives & agent artifacts
+_backups/
+signspeak_visual_review/
+signspeak_phase_*_visual_review/
+*.zip
+.gemini/
+scratch/
+
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
+Thumbs.db
 *.suo
 *.ntvs*
 *.njsproj

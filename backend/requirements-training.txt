@@ -1,0 +1,4 @@
+# Optional training, collection, and standalone OpenCV preview scripts
+# (collect_data.py, train_model.py, realtime_predict.py, data/check_csv.py)
+# Verified to use the same core runtime dependencies without Keras or TensorBoard.
+-r requirements.txt

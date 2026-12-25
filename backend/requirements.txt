@@ -1,0 +1,17 @@
+# Verified Python 3.10.11 inference runtime for SignSpeak FastAPI backend
+# Preserves scikit-learn==1.7.2 serialization compatibility with gesture_model.pkl
+# Uses opencv-contrib-python only (do not install opencv-python alongside it)
+
+fastapi==0.111.0
+uvicorn==0.29.0
+pydantic==2.7.1
+
+mediapipe==0.10.21
+numpy==1.26.4
+protobuf==4.25.9
+opencv-contrib-python==4.11.0.86
+
+scikit-learn==1.7.2
+joblib==1.5.3
+pandas==2.3.3
+scipy==1.15.3
