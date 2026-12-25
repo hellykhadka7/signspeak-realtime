@@ -144,4 +144,39 @@ describe('usePrediction', () => {
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('transitions to disconnected on /health timeout and keeps disconnected state during silent background polls', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation((_url: string, init?: RequestInit) => {
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        });
+      });
+
+      const { result } = renderHook(() => usePrediction('http://localhost:8000'));
+      let healthPromise!: Promise<boolean>;
+      act(() => {
+        healthPromise = result.current.checkHealth();
+      });
+      expect(result.current.status).toBe('checking');
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3100);
+        const ok = await healthPromise;
+        expect(ok).toBe(false);
+      });
+      expect(result.current.status).toBe('disconnected');
+
+      // Silent background poll should keep status as disconnected instead of flickering to checking
+      act(() => {
+        void result.current.checkHealth({ silent: true });
+      });
+      expect(result.current.status).toBe('disconnected');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

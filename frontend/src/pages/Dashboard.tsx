@@ -64,8 +64,10 @@ const Dashboard = () => {
 
   // Poll backend health cleanly while mounted or when URL changes
   useEffect(() => {
-    checkHealth();
-    const interval = window.setInterval(checkHealth, 5000);
+    void checkHealth();
+    const interval = window.setInterval(() => {
+      void checkHealth({ silent: true });
+    }, 5000);
     return () => window.clearInterval(interval);
   }, [checkHealth]);
 

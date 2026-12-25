@@ -214,55 +214,70 @@ export const usePrediction = (backendUrl: string) => {
     [normalizedUrl, updateStatus]
   );
 
-  const checkHealth = useCallback(async () => {
-    if (!normalizedUrl) {
-      updateStatus('disconnected');
-      setError('Enter a valid backend URL to connect.');
-      return false;
-    }
+  const checkHealth = useCallback(
+    async (options?: { silent?: boolean }) => {
+      const silent = options?.silent ?? false;
 
-    healthAbortRef.current?.abort();
-    const controller = new AbortController();
-    healthAbortRef.current = controller;
-    const epoch = (healthEpochRef.current += 1);
-
-    try {
-      if (statusRef.current === 'disconnected') {
-        updateStatus('checking');
-      }
-      const response = await fetch(`${normalizedUrl}/health`, {
-        signal: controller.signal,
-      });
-
-      if (!mountedRef.current || epoch !== healthEpochRef.current) {
+      if (!normalizedUrl) {
+        updateStatus('disconnected');
+        setError('Enter a valid backend URL to connect.');
         return false;
       }
 
-      if (response.ok) {
-        updateStatus('connected');
+      if (silent && healthAbortRef.current) {
+        return false;
+      }
+
+      healthAbortRef.current?.abort();
+      const controller = new AbortController();
+      healthAbortRef.current = controller;
+      const epoch = (healthEpochRef.current += 1);
+      let timedOut = false;
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 3000);
+
+      try {
+        if (!silent && statusRef.current === 'disconnected') {
+          updateStatus('checking');
+        }
+        const response = await fetch(`${normalizedUrl}/health`, {
+          signal: controller.signal,
+        });
+
+        if (!mountedRef.current || epoch !== healthEpochRef.current) {
+          return false;
+        }
+
+        if (response.ok) {
+          updateStatus('connected');
+          setError(null);
+          return true;
+        }
+
+        updateStatus('disconnected');
+        setError(`Health check returned HTTP ${response.status} from ${normalizedUrl}/health.`);
+        return false;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError' && !timedOut) {
+          return false;
+        }
+        if (!mountedRef.current || epoch !== healthEpochRef.current) {
+          return false;
+        }
+        updateStatus('disconnected');
         setError(null);
-        return true;
-      }
-
-      updateStatus('disconnected');
-      setError(`Health check returned HTTP ${response.status} from ${normalizedUrl}/health.`);
-      return false;
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
         return false;
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (epoch === healthEpochRef.current) {
+          healthAbortRef.current = null;
+        }
       }
-      if (!mountedRef.current || epoch !== healthEpochRef.current) {
-        return false;
-      }
-      updateStatus('disconnected');
-      setError(null);
-      return false;
-    } finally {
-      if (epoch === healthEpochRef.current) {
-        healthAbortRef.current = null;
-      }
-    }
-  }, [normalizedUrl, updateStatus]);
+    },
+    [normalizedUrl, updateStatus]
+  );
 
   const clearHistory = useCallback(() => {
     setHistory([]);
